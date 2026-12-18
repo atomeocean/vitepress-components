@@ -1,13 +1,22 @@
 name: Stage on npm
 
+# A merge to main that changes the package.json version stages that version on npm, then tags it
+# and creates the GitHub Release. Tag pushes and manual runs stage too, as a fallback.
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
+
+concurrency:
+  group: stage-on-npm
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -20,17 +29,57 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
 
-      - name: Check tag matches package.json version
+      - name: Decide whether to stage
+        id: check
         run: |
+          NAME="$(node -p "require('./package.json').name")"
           VERSION="$(node -p "require('./package.json').version")"
-          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+          TAG="v$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "$TAG" ]; then
             echo "Tag $GITHUB_REF_NAME does not match package.json version $VERSION"
             exit 1
           fi
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$GITHUB_REF_NAME" != "main" ]; then
+            echo "Run this workflow from main."
+            exit 1
+          fi
+
+          TAG_EXISTS=false
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
+            TAG_EXISTS=true
+          fi
+          echo "tag_exists=$TAG_EXISTS" >> "$GITHUB_OUTPUT"
+
+          PUBLISHED="$(npm view "$NAME@$VERSION" version 2>/dev/null || true)"
+
+          STAGE=true
+          if [ -n "$PUBLISHED" ]; then
+            echo "$NAME@$VERSION is already on npm."
+            STAGE=false
+          elif [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF_TYPE" = "branch" ] && [ "$TAG_EXISTS" = "true" ]; then
+            # The tag is created right after a successful stage, so it means this version is
+            # already staged or released. Use a manual run to stage it again.
+            echo "$TAG already exists; nothing to do."
+            STAGE=false
+          fi
+          echo "stage=$STAGE" >> "$GITHUB_OUTPUT"
 
       - name: Upgrade npm (npm stage needs npm 11.15.0 or later)
+        if: steps.check.outputs.stage == 'true'
         run: npm install -g npm@latest
 
-      - run: npm stage publish --provenance --access public
+      - name: Stage on npm
+        if: steps.check.outputs.stage == 'true'
+        run: npm stage publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Create tag and GitHub Release
+        if: steps.check.outputs.stage == 'true' && steps.check.outputs.tag_exists == 'false'
+        run: gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.check.outputs.tag }}

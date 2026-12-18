@@ -106,11 +106,15 @@ as shown above.
 
 ## Releasing
 
-1. Bump `version` in `package.json` and merge to `main`.
-2. Push a matching tag (`v0.1.0` for version `0.1.0`). The `Stage on npm` workflow runs
-   `npm stage publish --provenance` with the `NPM_TOKEN` repository secret, a stage-only token.
+1. Bump `version` in `package.json` in the pull request, then merge it to `main`.
+2. The `Stage on npm` workflow sees the new version, runs `npm stage publish --provenance` with the
+   `NPM_TOKEN` repository secret (a stage-only token), then creates the `vX.Y.Z` tag and GitHub
+   Release. A merge that leaves the version unchanged does nothing.
 3. A maintainer approves the staged version in the **Staged Packages** tab on npmjs.com (2FA
    required). Only then does the version go live.
+
+If staging fails, fix the cause and run the workflow again from the Actions tab (Run workflow on
+`main`). Pushing a `v*` tag that matches `package.json` also stages that version.
 
 The very first stage of a new package also publishes a public placeholder version, `0.0.0-stage`.
 
