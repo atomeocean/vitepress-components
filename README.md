@@ -12,8 +12,9 @@ Install straight from GitHub until a version is published to npm:
 npm install github:atomeocean/vitepress-components
 ```
 
-The package ships Vue single-file components as source, so your site needs Vue 3, VitePress 1.x and
-a Sass compiler (`sass` or `sass-embedded`). No extra VitePress config is required.
+The package ships Vue single-file components as source, so your site needs Vue 3, VitePress 1.x,
+a Sass compiler (`sass` or `sass-embedded`), [Element Plus](https://element-plus.org) with its
+stylesheet loaded, and `@element-plus/icons-vue`. No extra VitePress config is required.
 
 ## Components
 
@@ -36,13 +37,13 @@ Hello, **please confirm** your employment dates.
 
 <EmailThread subject="Background check">
 
-<EmailMessage from="HR Team <hr@example.com>" to="jane@example.com" to-label="To" date="2026-03-02 10:14">
+<EmailMessage from="HR Team <hr@example.com>" to="jane@example.com" date="2026-03-02 10:14">
 
 Please confirm your employment dates.
 
 </EmailMessage>
 
-<EmailMessage from="Jane <jane@example.com>" to="hr@example.com" to-label="To" date="2026-03-02 15:40">
+<EmailMessage from="Jane <jane@example.com>" to="hr@example.com" date="2026-03-02 15:40">
 
 Confirmed, W-2 attached.
 
@@ -58,7 +59,6 @@ Keep each opening tag on one line and leave a blank line after it, so the Markdo
 - `from` (required): `Name <address>`, or just a name or an address
 - `subject`, `to`, `cc`, `date`: shown as written
 - `attachments`: list of file names
-- `toLabel`, `ccLabel`: labels for the `to` and `cc` lines, `收件人` and `抄送` by default
 
 `EmailThread` props: `subject`.
 
@@ -87,7 +87,8 @@ export default {
 
 Atomeocean 维护的一组可复用 VitePress 组件，目前仍在开发中，尚未发布到 npm，可以先用
 `npm install github:atomeocean/vitepress-components` 从 GitHub 安装。组件以 Vue 单文件源码发布，
-使用方需要 Vue 3、VitePress 1.x 和 Sass（`sass` 或 `sass-embedded`）。
+使用方需要 Vue 3、VitePress 1.x、Sass（`sass` 或 `sass-embedded`）、Element Plus（含样式）和
+`@element-plus/icons-vue`。
 
 - **EmailMessage / EmailThread**：在文章里展示邮件，羊皮纸样式，只读，正文写在标签之间（Markdown）。
   多封往来邮件放进一个 `EmailThread`，整串显示在一张纸上。用法见上面的英文示例。

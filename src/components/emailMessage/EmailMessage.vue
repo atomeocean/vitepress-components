@@ -1,21 +1,18 @@
 <!--文章里展示一封邮件，羊皮纸样式，只读。正文直接写在标签里（markdown）；放进 EmailThread 时由外框统一成一张纸-->
 <script setup lang="ts">
 import { computed } from 'vue'
+import { ElAvatar, ElIcon } from 'element-plus'
+import { Paperclip } from '@element-plus/icons-vue'
 import { initialOf, parseMailbox } from './emailAddress'
 
-const props = withDefaults(
-  defineProps<{
-    from: string
-    subject?: string
-    to?: string
-    cc?: string
-    date?: string
-    attachments?: string[]
-    toLabel?: string
-    ccLabel?: string
-  }>(),
-  { toLabel: '收件人', ccLabel: '抄送' }
-)
+const props = defineProps<{
+  from: string
+  subject?: string
+  to?: string
+  cc?: string
+  date?: string
+  attachments?: string[]
+}>()
 
 const sender = computed(() => parseMailbox(props.from))
 const senderName = computed(() => sender.value.name || sender.value.address)
@@ -25,14 +22,14 @@ const senderName = computed(() => sender.value.name || sender.value.address)
   <article class="email-message">
     <div v-if="subject" class="email-message__subject">{{ subject }}</div>
     <div class="email-message__header">
-      <span class="email-message__avatar" aria-hidden="true">{{ initialOf(senderName) }}</span>
+      <el-avatar :size="36" class="email-message__avatar" aria-hidden="true">{{ initialOf(senderName) }}</el-avatar>
       <div class="email-message__people">
         <div class="email-message__sender">
           <span class="email-message__name">{{ senderName }}</span>
           <span v-if="sender.name && sender.address" class="email-message__address">&lt;{{ sender.address }}&gt;</span>
         </div>
-        <div v-if="to" class="email-message__line"><span class="email-message__label">{{ toLabel }}</span>{{ to }}</div>
-        <div v-if="cc" class="email-message__line"><span class="email-message__label">{{ ccLabel }}</span>{{ cc }}</div>
+        <div v-if="to" class="email-message__line"><span class="email-message__label">收件人</span>{{ to }}</div>
+        <div v-if="cc" class="email-message__line"><span class="email-message__label">抄送</span>{{ cc }}</div>
       </div>
       <span v-if="date" class="email-message__date">{{ date }}</span>
     </div>
@@ -41,9 +38,7 @@ const senderName = computed(() => sender.value.name || sender.value.address)
     </div>
     <ul v-if="attachments?.length" class="email-message__attachments">
       <li v-for="name in attachments" :key="name" class="email-message__attachment">
-        <svg class="email-message__clip" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8" />
-        </svg>{{ name }}
+        <el-icon><Paperclip /></el-icon>{{ name }}
       </li>
     </ul>
   </article>
@@ -74,16 +69,9 @@ const senderName = computed(() => sender.value.name || sender.value.address)
 }
 
 .email-message__avatar {
-  display: inline-flex;
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #b3443a, var(--seal) 60%, #5e1712);
-  color: #f6e3c4;
-  font-size: 14px;
+  --el-avatar-text-color: #f6e3c4;
   font-family: Georgia, 'Songti SC', serif;
   font-weight: 600;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--seal) 35%, transparent), 0 2px 4px rgba(60, 20, 10, 0.4);
@@ -155,16 +143,6 @@ const senderName = computed(() => sender.value.name || sender.value.address)
   margin: 12px 0 0;
   padding: 0;
   list-style: none;
-}
-
-.email-message__clip {
-  width: 1em;
-  height: 1em;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .email-message__attachment {
