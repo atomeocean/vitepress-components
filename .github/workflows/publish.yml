@@ -1,4 +1,4 @@
-name: Publish to npm
+name: Stage on npm
 
 on:
   push:
@@ -28,6 +28,9 @@ jobs:
             exit 1
           fi
 
-      - run: npm publish --provenance --access public
+      - name: Upgrade npm (npm stage needs npm 11.15.0 or later)
+        run: npm install -g npm@latest
+
+      - run: npm stage publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
