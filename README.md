@@ -13,6 +13,9 @@ a Sass compiler (`sass` or `sass-embedded`), [Element Plus](https://element-plus
 `@element-plus/icons-vue`. Each component imports the Element Plus parts and styles it uses, so
 you don't need to load the full Element Plus stylesheet. No extra VitePress config is required.
 
+Use Sass 1.x (`sass` or `sass-embedded` `^1`). Sass 2.x drops the legacy API that VitePress 1.x uses by
+default, and the build fails with `sass.render is not a function`.
+
 ## Components
 
 ### EmailMessage / EmailThread
@@ -122,6 +125,7 @@ The very first stage of a new package also publishes a public placeholder versio
 Atomeocean 维护的一组可复用 VitePress 组件，用 `npm install @atomeocean/vitepress-components` 安装。组件以 Vue 单文件源码发布，
 使用方需要 Vue 3、VitePress 1.x、Sass（`sass` 或 `sass-embedded`）、Element Plus 和
 `@element-plus/icons-vue`。组件自己引入用到的 Element Plus 组件和样式，站点不用加载 Element Plus 全量样式。
+Sass 请用 1.x：Sass 2.x 去掉了 VitePress 1.x 默认使用的旧版接口，会导致构建失败。
 
 - **EmailMessage / EmailThread**：在文章里展示邮件，羊皮纸样式，只读，正文写在标签之间（Markdown）。
   多封往来邮件放进一个 `EmailThread`，整串显示在一张纸上。用法见上面的英文示例。
