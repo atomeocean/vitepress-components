@@ -74,6 +74,33 @@ export default {
 }
 ```
 
+### ImageWrapper
+
+Shows an image in an article: lazy loading with a skeleton, click (or Enter/Space) to open a
+zoomable preview, a retry button if loading fails, and an optional caption. Interface text follows
+the page language (Chinese by default, English when `lang` starts with `en`).
+
+```md
+<script setup>
+import { ImageWrapper } from '@atomeocean/vitepress-components'
+</script>
+
+<ImageWrapper src="/images/office.jpg" alt="Front desk" caption="The front desk on day one" />
+```
+
+Props:
+
+- `src` (required): image URL
+- `alt`, `caption`: alt text and the caption shown under the image
+- `preview`: set `:preview="false"` to turn off the click-to-zoom preview (default `true`)
+- `customClass`: extra class on the image
+
+The image is capped at 400px wide and centered. To change its width, pass a style, for example
+`style="max-width: 600px"`; other attributes are passed through to Element Plus `el-image`.
+
+To register it for every page, add `app.component('ImageWrapper', ImageWrapper)` to `enhanceApp`
+as shown above.
+
 ## Releasing
 
 1. Bump `version` in `package.json` and merge to `main`.
@@ -98,5 +125,6 @@ Atomeocean 维护的一组可复用 VitePress 组件，用 `npm install @atomeoc
 
 - **EmailMessage / EmailThread**：在文章里展示邮件，羊皮纸样式，只读，正文写在标签之间（Markdown）。
   多封往来邮件放进一个 `EmailThread`，整串显示在一张纸上。用法见上面的英文示例。
+- **ImageWrapper**：文章里的图片，懒加载骨架屏、点击放大预览、加载失败可重试、可选图注，界面文字跟随页面语言。
 
 本项目采用 MIT 许可证。
