@@ -75,9 +75,13 @@ export default {
 
 ## Releasing
 
-Bump `version` in `package.json`, merge to `main`, then push a matching tag (`v0.1.0` for
-version `0.1.0`). The `Publish to npm` workflow publishes it with provenance, using the
-`NPM_TOKEN` repository secret.
+1. Bump `version` in `package.json` and merge to `main`.
+2. Push a matching tag (`v0.1.0` for version `0.1.0`). The `Stage on npm` workflow runs
+   `npm stage publish --provenance` with the `NPM_TOKEN` repository secret, a stage-only token.
+3. A maintainer approves the staged version in the **Staged Packages** tab on npmjs.com (2FA
+   required). Only then does the version go live.
+
+The very first stage of a new package also publishes a public placeholder version, `0.0.0-stage`.
 
 ## License
 
