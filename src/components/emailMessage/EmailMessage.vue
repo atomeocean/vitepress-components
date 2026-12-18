@@ -1,7 +1,12 @@
 <!--文章里展示一封邮件，羊皮纸样式，只读。正文直接写在标签里（markdown）；放进 EmailThread 时由外框统一成一张纸-->
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ElAvatar, ElIcon } from 'element-plus'
+// 从组件深路径引入：'element-plus' 根入口会让 VitePress 把整套组件打进站点的主题包
+import { ElAvatar } from 'element-plus/es/components/avatar/index.mjs'
+import { ElIcon } from 'element-plus/es/components/icon/index.mjs'
+import 'element-plus/theme-chalk/base.css'
+import 'element-plus/theme-chalk/el-avatar.css'
+import 'element-plus/theme-chalk/el-icon.css'
 import { Paperclip } from '@element-plus/icons-vue'
 import { initialOf, parseMailbox } from './emailAddress'
 

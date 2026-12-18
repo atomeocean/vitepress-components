@@ -9,8 +9,9 @@ npm install @atomeocean/vitepress-components element-plus @element-plus/icons-vu
 ```
 
 The package ships Vue single-file components as source, so your site needs Vue 3, VitePress 1.x,
-a Sass compiler (`sass` or `sass-embedded`), [Element Plus](https://element-plus.org) with its
-stylesheet loaded, and `@element-plus/icons-vue`. No extra VitePress config is required.
+a Sass compiler (`sass` or `sass-embedded`), [Element Plus](https://element-plus.org), and
+`@element-plus/icons-vue`. Each component imports the Element Plus parts and styles it uses, so
+you don't need to load the full Element Plus stylesheet. No extra VitePress config is required.
 
 ## Components
 
@@ -92,8 +93,8 @@ The very first stage of a new package also publishes a public placeholder versio
 ## 简介
 
 Atomeocean 维护的一组可复用 VitePress 组件，用 `npm install @atomeocean/vitepress-components` 安装。组件以 Vue 单文件源码发布，
-使用方需要 Vue 3、VitePress 1.x、Sass（`sass` 或 `sass-embedded`）、Element Plus（含样式）和
-`@element-plus/icons-vue`。
+使用方需要 Vue 3、VitePress 1.x、Sass（`sass` 或 `sass-embedded`）、Element Plus 和
+`@element-plus/icons-vue`。组件自己引入用到的 Element Plus 组件和样式，站点不用加载 Element Plus 全量样式。
 
 - **EmailMessage / EmailThread**：在文章里展示邮件，羊皮纸样式，只读，正文写在标签之间（Markdown）。
   多封往来邮件放进一个 `EmailThread`，整串显示在一张纸上。用法见上面的英文示例。
