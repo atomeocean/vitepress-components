@@ -1,0 +1,41 @@
+{
+  "name": "@atomeocean/vitepress-components",
+  "version": "0.1.0",
+  "description": "Reusable VitePress components by Atomeocean",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "vitepress",
+    "vue",
+    "components",
+    "element-plus"
+  ],
+  "homepage": "https://github.com/atomeocean/vitepress-components#readme",
+  "bugs": {
+    "url": "https://github.com/atomeocean/vitepress-components/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/atomeocean/vitepress-components.git"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "sideEffects": [
+    "*.vue",
+    "*.scss"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "peerDependencies": {
+    "@element-plus/icons-vue": "^2.3.1",
+    "element-plus": "^2.9.0",
+    "vitepress": "^1.5.0",
+    "vue": "^3.5.0"
+  }
+}

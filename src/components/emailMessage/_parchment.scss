@@ -1,0 +1,57 @@
+// EmailMessage 单独出现时和 EmailThread 外框共用的羊皮纸外观
+@mixin parchment-surface {
+  --parchment-light: #fbf1d8;
+  --parchment-mid: #f0dcae;
+  --parchment-edge: #d9b77c;
+  --ink: #3d2b18;
+  --ink-soft: #6b5137;
+  --ink-faint: #8f7454;
+  --seal: #8e2a23;
+  // 纸面在深色模式下仍是浅色，所以纸上的文字（含插槽里的 markdown）固定用墨色
+  --vp-c-text-1: var(--ink);
+  --vp-c-text-2: var(--ink-soft);
+  --vp-c-text-3: var(--ink-faint);
+  --vp-c-divider: color-mix(in srgb, var(--ink) 22%, transparent);
+  --vp-c-brand-1: var(--seal);
+
+  position: relative;
+  margin: 28px 0;
+  border-radius: 3px 14px 5px 11px / 12px 4px 13px 6px;
+  background:
+    url('./parchment-grain.svg'),
+    url('./parchment-stain.svg'),
+    radial-gradient(ellipse at 50% 40%, var(--parchment-light) 0%, var(--parchment-mid) 62%, var(--parchment-edge) 100%);
+  box-shadow:
+    inset 0 0 36px rgba(110, 70, 20, 0.35),
+    inset 0 0 6px rgba(90, 55, 15, 0.4),
+    0 10px 28px -12px rgba(40, 25, 5, 0.55);
+  color: var(--ink);
+
+  html.dark & {
+    --parchment-light: #e9dcbc;
+    --parchment-mid: #dbc594;
+    --parchment-edge: #b99660;
+  }
+
+  // 边框图 120×120，四角各占 40，所以 slice 是 40
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 36px solid transparent;
+    border-image: url('./parchment-frame.svg') 40 / 36px round;
+    pointer-events: none;
+  }
+
+  @media (max-width: 640px) {
+    &::after {
+      inset: 5px;
+      border-width: 24px;
+      border-image-width: 24px;
+    }
+  }
+}
+
+@mixin parchment-serif {
+  font-family: 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', Georgia, serif;
+}
