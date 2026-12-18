@@ -2,14 +2,10 @@
 
 A collection of reusable [VitePress](https://vitepress.dev) components by Atomeocean.
 
-> 🚧 Work in progress. There is no published npm package yet.
-
 ## Install
 
-Install straight from GitHub until a version is published to npm:
-
 ```bash
-npm install github:atomeocean/vitepress-components
+npm install @atomeocean/vitepress-components element-plus @element-plus/icons-vue
 ```
 
 The package ships Vue single-file components as source, so your site needs Vue 3, VitePress 1.x,
@@ -77,6 +73,12 @@ export default {
 }
 ```
 
+## Releasing
+
+Bump `version` in `package.json`, merge to `main`, then push a matching tag (`v0.1.0` for
+version `0.1.0`). The `Publish to npm` workflow publishes it with provenance, using the
+`NPM_TOKEN` repository secret.
+
 ## License
 
 [MIT](./LICENSE) © 2026 Atomeocean
@@ -85,8 +87,7 @@ export default {
 
 ## 简介
 
-Atomeocean 维护的一组可复用 VitePress 组件，目前仍在开发中，尚未发布到 npm，可以先用
-`npm install github:atomeocean/vitepress-components` 从 GitHub 安装。组件以 Vue 单文件源码发布，
+Atomeocean 维护的一组可复用 VitePress 组件，用 `npm install @atomeocean/vitepress-components` 安装。组件以 Vue 单文件源码发布，
 使用方需要 Vue 3、VitePress 1.x、Sass（`sass` 或 `sass-embedded`）、Element Plus（含样式）和
 `@element-plus/icons-vue`。
 
