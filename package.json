@@ -1,6 +1,6 @@
 {
   "name": "@atomeocean/vitepress-components",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Reusable VitePress components by Atomeocean",
   "license": "MIT",
   "type": "module",
