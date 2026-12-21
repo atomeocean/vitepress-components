@@ -78,13 +78,18 @@ coverage
 .DS_Store
 
 # AI tools local file
+# 本仓库公开：.claude 默认全部忽略，只放行下面几项团队共享配置，
+# 其中不要写本机路径、内部地址或密钥，个人配置放 settings.local.json / CLAUDE.local.md
 .workbuddy-ai/
 .workbuddy/
+CLAUDE.local.md
+.mcp.json
 .claude/*
 !.claude/commands/
 !.claude/skills/
 !.claude/rules/
 !.claude/settings.json
+.claude/**/*.local.*
 .minimax/*
 
 # Codex local files
