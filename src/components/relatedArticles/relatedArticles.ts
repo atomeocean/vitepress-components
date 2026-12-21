@@ -28,4 +28,8 @@ export interface RelatedArticlesOptions {
   resolveEntries?: (page: PageData) => RelatedArticleEntry[] | undefined
 }
 
-export const relatedArticlesKey: InjectionKey<RelatedArticlesOptions> = Symbol('related-articles')
+// 必须用 Symbol.for：dev 下 Vite 预构建只打包 JS/TS，本文件会在预构建产物和 .vue 的源码引用里各加载一份，
+// 普通 Symbol 两份不相等，组件 inject 不到插件 provide 的值
+export const relatedArticlesKey: InjectionKey<RelatedArticlesOptions> = Symbol.for(
+  '@atomeocean/vitepress-components:related-articles',
+)
