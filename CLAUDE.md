@@ -41,6 +41,12 @@ the `.vue`, `.ts` and `.scss` files. Consequences:
   content and Element Plus internals.
 - **SSR-safe.** VitePress renders pages on the server. Touch `window` / `document` only inside
   `onMounted` or event handlers.
+- **Shared `.ts` modules may load twice in dev.** Vite's dependency pre-bundling bundles the `.ts`
+  files but loads `.vue` files from source, so a `.ts` file imported by both runs once in each copy.
+  Anything that must be the same object in both, such as an injection key, needs a global identity:
+  `Symbol.for('@atomeocean/vitepress-components:<name>')`, not `Symbol()`. Avoid module-level state
+  and `instanceof` checks across that boundary. `vitepress build` has one copy, so only `docs:dev`
+  shows the bug.
 - **Interface text follows the page language**: derive it from `useData().lang` — Chinese by
   default, English when `lang` starts with `en` (see `ImageWrapper.vue`). `EmailMessage`'s
   `收件人` / `抄送` labels are still hard-coded Chinese.
