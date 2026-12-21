@@ -104,6 +104,103 @@ The image is capped at 400px wide and centered. To change its width, pass a styl
 To register it for every page, add `app.component('ImageWrapper', ImageWrapper)` to `enhanceApp`
 as shown above.
 
+### RelatedArticles
+
+A "Related Articles" list for the bottom of a page, one card per link, numbered in the order you
+write them. Links are listed in the page's frontmatter; a link can be just a site path, and the
+title and description are filled in from the target page's own frontmatter. Interface text follows
+the page language. The list is hidden when a page has no links.
+
+```md
+---
+title: H-1B overview
+relatedArticles:
+  - /guide/getting-started.md
+  - /guide/faq.md#fees
+  - title: USCIS case status
+    href: https://egov.uscis.gov/
+    category: External
+  - title: Pricing
+    href: /pricing.md
+    description: Plans and fees
+---
+```
+
+Each entry is a site path (from the site root, `.md` suffix and `#anchor` allowed) or an object:
+
+- `href` (required): site path or full `http(s)` URL; full URLs open in a new tab
+- `title`: shown instead of the target page's title
+- `description`: shown under the title. Taken from the target page only when `title` is omitted
+- `category`: shown as a tag next to the title
+
+A link whose page can't be found is shown as the path itself, so broken links are easy to spot.
+
+**Setup.** Install the plugin in `enhanceApp` and render the component where you want it, for
+example after every article:
+
+```ts
+// .vitepress/theme/index.ts
+import { h } from 'vue'
+import DefaultTheme from 'vitepress/theme'
+import { RelatedArticles, RelatedArticlesPlugin } from '@atomeocean/vitepress-components'
+import { data as articleMeta } from './relatedArticleMeta.data'
+
+export default {
+  extends: DefaultTheme,
+  Layout: () =>
+    h(DefaultTheme.Layout, null, {
+      'doc-footer-before': () => h(RelatedArticles),
+    }),
+  enhanceApp({ app }) {
+    app.use(RelatedArticlesPlugin, { meta: articleMeta })
+  },
+}
+```
+
+The plugin also registers `<RelatedArticles />` globally for pages with `layout: page`, which have
+no doc footer; there the component adds its own width and side padding. If the page already wraps
+it in a container, override `--related-articles-max-width`, `--related-articles-padding-x`,
+`--related-articles-padding-bottom` and `--related-articles-margin-top`.
+
+Plugin options:
+
+- `meta`: the page titles and descriptions, keyed by site path with no `.md` suffix and `index` for
+  directories (`/guide/faq`, `/guide/index`). Without it, links you write without a `title` show
+  their path. On a large site, pass a function instead so the data stays out of the main bundle and
+  loads only on pages that have related articles:
+  `meta: () => import('./relatedArticleMeta.data').then((module) => module.data)`.
+- `resolveEntries(page)`: returns the entries for a page, replacing the default
+  `page.frontmatter.relatedArticles`. Use it to add links computed from other frontmatter.
+
+`meta` comes from a [VitePress data loader](https://vitepress.dev/guide/data-loading) in your site,
+since the pages to read differ per site:
+
+```ts
+// .vitepress/theme/relatedArticleMeta.data.ts
+import { createContentLoader } from 'vitepress'
+import type { RelatedArticleMeta } from '@atomeocean/vitepress-components'
+
+declare const data: Record<string, RelatedArticleMeta>
+export { data }
+
+export default createContentLoader('**/*.md', {
+  transform(pages) {
+    const meta: Record<string, RelatedArticleMeta> = {}
+    for (const page of pages) {
+      const { title, description } = page.frontmatter
+      if (typeof title !== 'string') continue
+      // page.url follows the source file path: map it to the path authors write
+      const key = page.url.replace(/\.html$/, '').replace(/\/$/, '/index')
+      meta[key] = { title, ...(typeof description === 'string' ? { description } : {}) }
+    }
+    return meta
+  },
+})
+```
+
+`page.url` is built from the source file path, before `rewrites`. If your site rewrites paths (for
+example serving `zhHans/` at the root), change the key to match the public URL.
+
 ## Releasing
 
 1. Bump `version` in `package.json` in the pull request, then merge it to `main`.
@@ -134,5 +231,8 @@ Sass 请用 1.x：Sass 2.x 去掉了 VitePress 1.x 默认使用的旧版接口�
 - **EmailMessage / EmailThread**：在文章里展示邮件，羊皮纸样式，只读，正文写在标签之间（Markdown）。
   多封往来邮件放进一个 `EmailThread`，整串显示在一张纸上。用法见上面的英文示例。
 - **ImageWrapper**：文章里的图片，懒加载骨架屏、点击放大预览、加载失败可重试、可选图注，界面文字跟随页面语言。
+- **RelatedArticles**：页面底部的“相关文章”卡片列表，链接写在 frontmatter 的 `relatedArticles` 里，
+  只写站内路径时自动取目标页的标题和描述。用 `app.use(RelatedArticlesPlugin, { meta })` 接入，
+  `meta` 由站点自己的数据加载器生成，界面文字跟随页面语言。用法见上面的英文说明。
 
 本项目采用 MIT 许可证。
