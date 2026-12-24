@@ -201,6 +201,42 @@ export default createContentLoader('**/*.md', {
 `page.url` is built from the source file path, before `rewrites`. If your site rewrites paths (for
 example serving `zhHans/` at the root), change the key to match the public URL.
 
+### Nav menu group style
+
+A stylesheet, not a component. In the default theme, a group name inside a navigation dropdown looks
+almost the same as the links below it, so readers try to click it. This style makes the group name
+small and gray and indents the links in the group, in both the desktop dropdown and the mobile menu.
+
+Import it once in `.vitepress/theme/index.ts`. Sites that don't import it are unaffected:
+
+```ts
+import DefaultTheme from 'vitepress/theme'
+import '@atomeocean/vitepress-components/navMenuGroup.css'
+
+export default DefaultTheme
+```
+
+It styles every nav item that has nested `items` and a `text`:
+
+```ts
+// .vitepress/config.ts, under themeConfig
+nav: [
+  {
+    text: 'Guide',
+    items: [
+      { text: 'Overview', link: '/guide/overview' },
+      {
+        text: 'Advanced', // group name, not clickable
+        items: [
+          { text: 'Theming', link: '/guide/theming' },
+          { text: 'Deployment', link: '/guide/deployment' },
+        ],
+      },
+    ],
+  },
+]
+```
+
 ## Releasing
 
 1. Bump `version` in `package.json` in the pull request, then merge it to `main`.
@@ -234,5 +270,8 @@ Sass 请用 1.x：Sass 2.x 去掉了 VitePress 1.x 默认使用的旧版接口�
 - **RelatedArticles**：页面底部的“相关文章”卡片列表，链接写在 frontmatter 的 `relatedArticles` 里，
   只写站内路径时自动取目标页的标题和描述。用 `app.use(RelatedArticlesPlugin, { meta })` 接入，
   `meta` 由站点自己的数据加载器生成，界面文字跟随页面语言。用法见上面的英文说明。
+- **导航分组样式**：导航菜单（桌面下拉和移动端）里，分组名改成小号灰字、组内链接缩进，让人看出分组名不能点。
+  这是样式文件，不是组件，在 `.vitepress/theme/index.ts` 里
+  `import '@atomeocean/vitepress-components/navMenuGroup.css'` 即可，不引入就不生效。
 
 本项目采用 MIT 许可证。

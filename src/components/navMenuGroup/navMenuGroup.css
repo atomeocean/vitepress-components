@@ -1,0 +1,27 @@
+/*
+ * 导航菜单里的分组（桌面下拉菜单 + 移动端菜单）：分组名用小号灰字，组内链接缩进，区分「分组名」和「可点的项」。
+ * 多一层父级选择器是为了压过默认主题的 scoped 样式。
+ */
+.VPMenu .VPMenuGroup > .title,
+.VPNavScreenMenuGroup .VPNavScreenMenuGroupSection > .title {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 28px;
+  letter-spacing: 0.08em;
+  color: var(--vp-c-text-2, #67676c);
+  cursor: default;
+  user-select: none;
+}
+
+.VPMenu .VPMenuGroup > .title ~ .VPMenuLink .link {
+  padding-left: 24px;
+}
+
+/* 移动端默认的分组名比同级链接更靠左，像另一个一级菜单；这里与同级链接（12px）对齐 */
+.VPNavScreenMenuGroup .VPNavScreenMenuGroupSection > .title {
+  margin-left: 12px;
+}
+
+.VPNavScreenMenuGroup .VPNavScreenMenuGroupSection > .title ~ .VPNavScreenMenuGroupLink {
+  margin-left: 24px;
+}

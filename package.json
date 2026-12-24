@@ -1,6 +1,6 @@
 {
   "name": "@atomeocean/vitepress-components",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Reusable VitePress components by Atomeocean",
   "license": "MIT",
   "type": "module",
@@ -19,14 +19,16 @@
     "url": "git+https://github.com/atomeocean/vitepress-components.git"
   },
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./navMenuGroup.css": "./src/components/navMenuGroup/navMenuGroup.css"
   },
   "files": [
     "src"
   ],
   "sideEffects": [
     "*.vue",
-    "*.scss"
+    "*.scss",
+    "*.css"
   ],
   "publishConfig": {
     "access": "public",
