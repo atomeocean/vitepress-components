@@ -104,6 +104,38 @@ The image is capped at 400px wide and centered. To change its width, pass a styl
 To register it for every page, add `app.component('ImageWrapper', ImageWrapper)` to `enhanceApp`
 as shown above.
 
+### OriginalBadge
+
+A small tag that marks an article as original content. The page declares where its content comes from
+in frontmatter, and the tag shows only for `original`. Its text follows the page language.
+
+```md
+---
+title: My first onsite interview
+sourceType: original
+---
+
+# My first onsite interview
+
+<OriginalBadge />
+```
+
+`sourceType` values:
+
+- `original`: the author's own work; the tag is shown
+- anything else, or no `sourceType`: nothing is shown. Use `repost` for content taken from elsewhere
+  and `unknown` when the origin can't be confirmed, so reposts stay distinct from unlabeled pages
+
+The tag shows what the page declares; it doesn't verify it. If something depends on the label, check it
+when you review the article.
+
+The component has no props. To change the text, for example on a Spanish page, use the slot:
+`<OriginalBadge>Contenido original</OriginalBadge>`.
+
+To register it for every page, add `app.component('OriginalBadge', OriginalBadge)` to `enhanceApp` as
+shown above. To show it without writing the tag in each article, render it in a component your theme
+already puts on every page, such as a line with the publish date.
+
 ### RelatedArticles
 
 A "Related Articles" list for the bottom of a page, one card per link, numbered in the order you
@@ -267,6 +299,8 @@ Sass 请用 1.x：Sass 2.x 去掉了 VitePress 1.x 默认使用的旧版接口�
 - **EmailMessage / EmailThread**：在文章里展示邮件，羊皮纸样式，只读，正文写在标签之间（Markdown）。
   多封往来邮件放进一个 `EmailThread`，整串显示在一张纸上。用法见上面的英文示例。
 - **ImageWrapper**：文章里的图片，懒加载骨架屏、点击放大预览、加载失败可重试、可选图注，界面文字跟随页面语言。
+- **OriginalBadge**：文章的“原创”小标签，只在 frontmatter 写了 `sourceType: original` 时显示，转载写 `repost`，
+  来源不明写 `unknown` 或不写，都不显示。文字跟随页面语言。标签只反映页面的声明，是否真的原创要在审核文章时确认。
 - **RelatedArticles**：页面底部的“相关文章”卡片列表，链接写在 frontmatter 的 `relatedArticles` 里，
   只写站内路径时自动取目标页的标题和描述。用 `app.use(RelatedArticlesPlugin, { meta })` 接入，
   `meta` 由站点自己的数据加载器生成，界面文字跟随页面语言。用法见上面的英文说明。
