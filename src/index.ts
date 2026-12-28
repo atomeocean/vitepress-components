@@ -12,3 +12,5 @@ export type {
   RelatedArticleMetaMap,
   RelatedArticlesOptions,
 } from './components/relatedArticles/relatedArticles'
+export { default as ShareBar } from './components/shareBar/ShareBar.vue'
+export type { ShareChannel } from './components/shareBar/shareLinks'

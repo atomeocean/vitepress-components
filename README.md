@@ -5,12 +5,12 @@ A collection of reusable [VitePress](https://vitepress.dev) components by Atomeo
 ## Install
 
 ```bash
-npm install @atomeocean/vitepress-components element-plus @element-plus/icons-vue
+npm install @atomeocean/vitepress-components element-plus @element-plus/icons-vue uqr
 ```
 
 The package ships Vue single-file components as source, so your site needs Vue 3, VitePress 1.x,
-a Sass compiler (`sass` or `sass-embedded`), [Element Plus](https://element-plus.org), and
-`@element-plus/icons-vue`. Each component imports the Element Plus parts and styles it uses, so
+a Sass compiler (`sass` or `sass-embedded`), [Element Plus](https://element-plus.org),
+`@element-plus/icons-vue`, and [`uqr`](https://github.com/unjs/uqr) (draws the QR code in `ShareBar`). Each component imports the Element Plus parts and styles it uses, so
 you don't need to load the full Element Plus stylesheet. No extra VitePress config is required.
 
 Use Sass 1.x (`sass` or `sass-embedded` `^1`). Sass 2.x drops the legacy API that VitePress 1.x uses by
@@ -233,6 +233,53 @@ export default createContentLoader('**/*.md', {
 `page.url` is built from the source file path, before `rewrites`. If your site rewrites paths (for
 example serving `zhHans/` at the root), change the key to match the public URL.
 
+### ShareBar
+
+A row of share buttons for the end of an article: copy link, WeChat, X, LinkedIn, Weibo, and, where
+the browser supports it, the system share sheet. WeChat has no web share link, so its button opens the
+page's QR code with a hint to scan it and forward it from WeChat. Interface text follows the page
+language; English pages leave out Weibo.
+
+The link shared is `siteOrigin` plus the page path without `.html` (`/guide/faq.md` becomes
+`https://example.com/guide/faq`, `/guide/index.md` becomes `https://example.com/guide/`), built from
+`page.relativePath`, so `rewrites` are already applied. Your host needs to serve pages at those
+addresses, as Cloudflare Pages, Netlify and Vercel do.
+
+```ts
+// .vitepress/theme/index.ts
+import { h } from 'vue'
+import DefaultTheme from 'vitepress/theme'
+import { ShareBar } from '@atomeocean/vitepress-components'
+
+export default {
+  extends: DefaultTheme,
+  Layout: () =>
+    h(DefaultTheme.Layout, null, {
+      'doc-footer-before': () =>
+        h(ShareBar, {
+          siteOrigin: 'https://example.com',
+          onShare: (channel) => window.umami?.track('article_share', { channel }),
+        }),
+    }),
+}
+```
+
+`doc-footer-before` is rendered only on the default `doc` layout, so pages with `layout: page` or
+`layout: home` show no share bar. To hide it on one article, check a frontmatter field of your own
+before rendering it.
+
+Props:
+
+- `siteOrigin` (required): your site's address, for example `https://example.com`
+
+Events:
+
+- `share(channel)`: after a reader copies the link, opens the WeChat QR code, opens one of the share
+  sites or completes the system share sheet. `channel` is `copy_link`, `wechat`, `x`, `linkedin`,
+  `weibo` or `system`. Use it for analytics
+
+CSS variable: `--share-bar-margin-top` (default `48px`), the space above the bar's top border.
+
 ### Nav menu group style
 
 A stylesheet, not a component. In the default theme, a group name inside a navigation dropdown looks
@@ -292,8 +339,8 @@ The very first stage of a new package also publishes a public placeholder versio
 ## 简介
 
 Atomeocean 维护的一组可复用 VitePress 组件，用 `npm install @atomeocean/vitepress-components` 安装。组件以 Vue 单文件源码发布，
-使用方需要 Vue 3、VitePress 1.x、Sass（`sass` 或 `sass-embedded`）、Element Plus 和
-`@element-plus/icons-vue`。组件自己引入用到的 Element Plus 组件和样式，站点不用加载 Element Plus 全量样式。
+使用方需要 Vue 3、VitePress 1.x、Sass（`sass` 或 `sass-embedded`）、Element Plus、
+`@element-plus/icons-vue` 和 `uqr`（`ShareBar` 用它画二维码）。组件自己引入用到的 Element Plus 组件和样式，站点不用加载 Element Plus 全量样式。
 Sass 请用 1.x：Sass 2.x 去掉了 VitePress 1.x 默认使用的旧版接口，会导致构建失败。
 
 - **EmailMessage / EmailThread**：在文章里展示邮件，羊皮纸样式，只读，正文写在标签之间（Markdown）。
@@ -304,6 +351,9 @@ Sass 请用 1.x：Sass 2.x 去掉了 VitePress 1.x 默认使用的旧版接口�
 - **RelatedArticles**：页面底部的“相关文章”卡片列表，链接写在 frontmatter 的 `relatedArticles` 里，
   只写站内路径时自动取目标页的标题和描述。用 `app.use(RelatedArticlesPlugin, { meta })` 接入，
   `meta` 由站点自己的数据加载器生成，界面文字跟随页面语言。用法见上面的英文说明。
+- **ShareBar**：文章末尾的分享栏，有复制链接、微信、X、LinkedIn、微博，浏览器支持时还有系统分享面板。
+  微信没有网页分享链接，按钮会展开当前页的二维码，提示用微信扫码后转发。分享的地址是 `siteOrigin` 加页面路径（不带 `.html`），
+  通过 `share` 事件告诉站点读者用了哪个渠道，可用于埋点。界面文字跟随页面语言，英文页不显示微博。需要安装 `uqr`。
 - **导航分组样式**：导航菜单（桌面下拉和移动端）里，分组名改成小号灰字、组内链接缩进，让人看出分组名不能点。
   这是样式文件，不是组件，在 `.vitepress/theme/index.ts` 里
   `import '@atomeocean/vitepress-components/navMenuGroup.css'` 即可，不引入就不生效。
