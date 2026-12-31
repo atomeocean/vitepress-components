@@ -77,6 +77,52 @@ export default {
 }
 ```
 
+### FrequentQuestions
+
+A collapsible list of questions and answers, separated by thin lines. One answer is open at a time.
+Interface text follows the page language. Nothing is rendered when `items` is empty.
+
+```md
+<script setup>
+import { FrequentQuestions } from '@atomeocean/vitepress-components'
+
+const faqs = [
+  {
+    id: 'refund',
+    question: 'Can I get a refund?',
+    answer: 'Yes, within 30 days.\nEmail us your order number.',
+    link: { href: '/guide/refund.md#steps', label: 'How to request a refund' },
+  },
+  {
+    question: 'How long does delivery take?',
+    answersBySpec: { express: '1 business day', standard: '5 business days' },
+  },
+]
+</script>
+
+<FrequentQuestions :items="faqs" :spec-labels="{ standard: 'Standard', express: 'Express' }" />
+```
+
+Props:
+
+- `items` (required): the questions, a list of `FAQItem`
+- `specLabels`: column headings for `answersBySpec`, keyed by option. Columns follow the key order
+  here; keys that aren't listed come last and show the key itself. JavaScript puts integer-like keys
+  such as `'1099'` before all others, whatever order you write them in
+
+`FAQItem` fields (the type is exported too):
+
+- `question` (required): the question
+- `answer`: plain text; line breaks are kept
+- `answersBySpec`: one answer per option, keyed by option, shown side by side (stacked on narrow
+  screens) with a "Varies by option" tag next to the question. Replaces `answer`
+- `link`: `{ href, label }`, shown under the answer. `href` is a site path (`.md` suffix and `#anchor`
+  allowed; the site's `base` is added) or a full `http(s)` URL, which opens in a new tab
+- `id`: the DOM id of the item. Opening the page with `#<id>` in the address expands that question
+
+To register it for every page, add `app.component('FrequentQuestions', FrequentQuestions)` to
+`enhanceApp` as shown above.
+
 ### ImageWrapper
 
 Shows an image in an article: lazy loading with a skeleton, click (or Enter/Space) to open a
@@ -345,6 +391,8 @@ Sass 请用 1.x：Sass 2.x 去掉了 VitePress 1.x 默认使用的旧版接口�
 
 - **EmailMessage / EmailThread**：在文章里展示邮件，羊皮纸样式，只读，正文写在标签之间（Markdown）。
   多封往来邮件放进一个 `EmailThread`，整串显示在一张纸上。用法见上面的英文示例。
+- **FrequentQuestions**：常见问题折叠列表，分隔线样式，一次只展开一条。答案可以按规格分列（`answersBySpec`，列顺序跟 `specLabels` 走），
+  可带一个链接；写了 `id` 的问题可以用 `#<id>` 直达并自动展开。界面文字跟随页面语言。
 - **ImageWrapper**：文章里的图片，懒加载骨架屏、点击放大预览、加载失败可重试、可选图注，界面文字跟随页面语言。
 - **OriginalBadge**：文章的“原创”小标签，只在 frontmatter 写了 `sourceType: original` 时显示，转载写 `repost`，
   来源不明写 `unknown` 或不写，都不显示。文字跟随页面语言。标签只反映页面的声明，是否真的原创要在审核文章时确认。
